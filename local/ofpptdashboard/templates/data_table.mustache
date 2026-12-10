@@ -1,0 +1,41 @@
+{{!
+    @template local_ofpptdashboard/data_table
+
+    Paginated, sortable, searchable detailed data table.
+}}
+<div class="ofppt-table-card p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h5 class="mb-0 font-weight-bold text-primary">{{#str}} table_title, local_ofpptdashboard {{/str}}</h5>
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+            <div id="ofppt-table-gm-pickers" class="d-none align-items-center" style="gap: 0.5rem;">
+                <select id="ofppt-table-module" class="form-control form-control-sm custom-select" aria-label="Module"></select>
+                <select id="ofppt-table-group" class="form-control form-control-sm custom-select" aria-label="Groupe"></select>
+            </div>
+            <input type="search" id="ofppt-table-search" class="form-control form-control-sm"
+                   placeholder="{{#str}} table_search, local_ofpptdashboard {{/str}}" style="min-width: 220px;">
+        </div>
+    </div>
+
+    <div id="ofppt-table-pick-prompt" class="alert alert-info py-3 text-center small d-none">
+        Veuillez sélectionner un <strong>Module</strong> et un <strong>Groupe</strong> ci-dessus pour afficher l'avancement détaillé de chaque stagiaire.
+    </div>
+
+    <div id="ofppt-table-wrapper" class="table-responsive">
+        <table class="table table-hover table-striped table-sm ofppt-table mb-2">
+            <thead id="ofppt-table-head" class="thead-light"></thead>
+            <tbody id="ofppt-table-body"></tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-2">
+        <div id="ofppt-table-info" class="small text-muted"></div>
+        <div class="btn-group btn-group-sm" role="group">
+            <button type="button" id="ofppt-page-prev" class="btn btn-outline-secondary">
+                &laquo; {{#str}} table_prev, local_ofpptdashboard {{/str}}
+            </button>
+            <button type="button" id="ofppt-page-next" class="btn btn-outline-secondary">
+                {{#str}} table_next, local_ofpptdashboard {{/str}} &raquo;
+            </button>
+        </div>
+    </div>
+</div>

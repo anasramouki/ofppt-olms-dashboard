@@ -1,0 +1,162 @@
+{{!
+    @template local_ofpptdashboard/filters
+
+    Cascading filter bar with automatic locking for unauthorized hierarchy levels.
+}}
+<div class="ofppt-filter-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0 font-weight-bold text-primary">
+            <i class="fa fa-filter mr-1" aria-hidden="true"></i>
+            {{#str}} filters_title, local_ofpptdashboard {{/str}}
+        </h6>
+        <button type="button" id="ofppt-btn-reset" class="btn btn-link btn-sm p-0">
+            {{#str}} filter_reset, local_ofpptdashboard {{/str}}
+        </button>
+    </div>
+
+    <div class="row">
+        <!-- Direction Regionale -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-dr" class="small font-weight-bold mb-1">
+                {{#str}} filter_dr, local_ofpptdashboard {{/str}}
+                {{#cascade.dr.locked}}<i class="fa fa-lock text-muted ml-1" title="{{#str}} filter_locked, local_ofpptdashboard {{/str}}"></i>{{/cascade.dr.locked}}
+            </label>
+            <select id="ofppt-filter-dr" data-filter="drid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.dr.locked}}ofppt-filter-locked{{/cascade.dr.locked}}" {{#cascade.dr.locked}}disabled{{/cascade.dr.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.dr.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.dr.options}}
+            </select>
+        </div>
+
+        <!-- Complexe / CMC / EFP -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-efp" class="small font-weight-bold mb-1">
+                {{#str}} filter_efp, local_ofpptdashboard {{/str}}
+                {{#cascade.efp.locked}}<i class="fa fa-lock text-muted ml-1" title="{{#str}} filter_locked, local_ofpptdashboard {{/str}}"></i>{{/cascade.efp.locked}}
+            </label>
+            <select id="ofppt-filter-efp" data-filter="efpid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.efp.locked}}ofppt-filter-locked{{/cascade.efp.locked}}" {{#cascade.efp.locked}}disabled{{/cascade.efp.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.efp.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.efp.options}}
+            </select>
+        </div>
+
+        <!-- Secteur -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-secteur" class="small font-weight-bold mb-1">
+                {{#str}} filter_secteur, local_ofpptdashboard {{/str}}
+                {{#cascade.secteur.locked}}<i class="fa fa-lock text-muted ml-1" title="{{#str}} filter_locked, local_ofpptdashboard {{/str}}"></i>{{/cascade.secteur.locked}}
+            </label>
+            <select id="ofppt-filter-secteur" data-filter="secteurid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.secteur.locked}}ofppt-filter-locked{{/cascade.secteur.locked}}" {{#cascade.secteur.locked}}disabled{{/cascade.secteur.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.secteur.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.secteur.options}}
+            </select>
+        </div>
+
+        <!-- Filiere -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-filiere" class="small font-weight-bold mb-1">
+                {{#str}} filter_filiere, local_ofpptdashboard {{/str}}
+                {{#cascade.filiere.locked}}<i class="fa fa-lock text-muted ml-1" title="{{#str}} filter_locked, local_ofpptdashboard {{/str}}"></i>{{/cascade.filiere.locked}}
+            </label>
+            <select id="ofppt-filter-filiere" data-filter="filiereid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.filiere.locked}}ofppt-filter-locked{{/cascade.filiere.locked}}" {{#cascade.filiere.locked}}disabled{{/cascade.filiere.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.filiere.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.filiere.options}}
+            </select>
+        </div>
+
+        <!-- Module -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-module" class="small font-weight-bold mb-1">
+                {{#str}} filter_module, local_ofpptdashboard {{/str}}
+                {{#cascade.module.locked}}<i class="fa fa-lock text-muted ml-1"></i>{{/cascade.module.locked}}
+            </label>
+            <select id="ofppt-filter-module" data-filter="courseid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.module.locked}}ofppt-filter-locked{{/cascade.module.locked}}" {{#cascade.module.locked}}disabled{{/cascade.module.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.module.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.module.options}}
+            </select>
+        </div>
+
+        <!-- Groupe -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-groupe" class="small font-weight-bold mb-1">
+                {{#str}} filter_groupe, local_ofpptdashboard {{/str}}
+                {{#cascade.groupe.locked}}<i class="fa fa-lock text-muted ml-1"></i>{{/cascade.groupe.locked}}
+            </label>
+            <select id="ofppt-filter-groupe" data-filter="groupid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.groupe.locked}}ofppt-filter-locked{{/cascade.groupe.locked}}" {{#cascade.groupe.locked}}disabled{{/cascade.groupe.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.groupe.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.groupe.options}}
+            </select>
+        </div>
+
+        <!-- Formateur -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-formateur" class="small font-weight-bold mb-1">
+                {{#str}} filter_formateur, local_ofpptdashboard {{/str}}
+                {{#cascade.formateur.locked}}<i class="fa fa-lock text-muted ml-1"></i>{{/cascade.formateur.locked}}
+            </label>
+            <select id="ofppt-filter-formateur" data-filter="trainerid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.formateur.locked}}ofppt-filter-locked{{/cascade.formateur.locked}}" {{#cascade.formateur.locked}}disabled{{/cascade.formateur.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.formateur.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.formateur.options}}
+            </select>
+        </div>
+
+        <!-- Stagiaire -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-stagiaire" class="small font-weight-bold mb-1">
+                {{#str}} filter_stagiaire, local_ofpptdashboard {{/str}}
+                {{#cascade.stagiaire.locked}}<i class="fa fa-lock text-muted ml-1"></i>{{/cascade.stagiaire.locked}}
+            </label>
+            <select id="ofppt-filter-stagiaire" data-filter="studentid" class="form-control form-control-sm custom-select ofppt-cascade-select {{#cascade.stagiaire.locked}}ofppt-filter-locked{{/cascade.stagiaire.locked}}" {{#cascade.stagiaire.locked}}disabled{{/cascade.stagiaire.locked}}>
+                <option value="0">{{#str}} filter_all, local_ofpptdashboard {{/str}}</option>
+                {{#cascade.stagiaire.options}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cascade.stagiaire.options}}
+            </select>
+        </div>
+
+        <!-- Date debut -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-datefrom" class="small font-weight-bold mb-1">{{#str}} filter_datefrom, local_ofpptdashboard {{/str}}</label>
+            <input type="date" id="ofppt-filter-datefrom" class="form-control form-control-sm" value="{{datefromiso}}">
+        </div>
+
+        <!-- Date fin -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-dateto" class="small font-weight-bold mb-1">{{#str}} filter_dateto, local_ofpptdashboard {{/str}}</label>
+            <input type="date" id="ofppt-filter-dateto" class="form-control form-control-sm" value="{{datetoiso}}">
+        </div>
+
+        <!-- Statut -->
+        <div class="col-md-3 col-sm-6 mb-2">
+            <label for="ofppt-filter-status" class="small font-weight-bold mb-1">{{#str}} filter_status, local_ofpptdashboard {{/str}}</label>
+            <select id="ofppt-filter-status" class="form-control form-control-sm custom-select">
+                <option value="">{{#str}} status_all, local_ofpptdashboard {{/str}}</option>
+                <option value="acheve">{{#str}} status_acheve, local_ofpptdashboard {{/str}}</option>
+                <option value="en_cours">{{#str}} status_en_cours, local_ofpptdashboard {{/str}}</option>
+                <option value="non_commence">{{#str}} status_non_commence, local_ofpptdashboard {{/str}}</option>
+                <option value="en_difficulte">{{#str}} status_en_difficulte, local_ofpptdashboard {{/str}}</option>
+            </select>
+        </div>
+
+        <!-- Apply button -->
+        <div class="col-md-3 col-sm-6 mb-2 d-flex align-items-end">
+            <button type="button" id="ofppt-btn-apply" class="btn btn-primary btn-sm btn-block w-100">
+                <i class="fa fa-refresh mr-1" aria-hidden="true"></i>
+                {{#str}} filter_apply, local_ofpptdashboard {{/str}}
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,149 @@
+{{!
+    @template local_ofpptdashboard/dashboard
+
+    Main OFPPT multi-level monitoring dashboard template.
+}}
+<a href="#ofppt-kpi-grid" class="sr-only sr-only-focusable">Aller directement aux indicateurs</a>
+<div id="ofppt-dashboard-root" class="ofppt-dashboard" role="main" aria-label="{{#str}} dashboardtitle, local_ofpptdashboard {{/str}}" data-profile="{{profile}}" data-sesskey="{{sesskey}}">
+
+    <!-- Loading Overlay -->
+    <div id="ofppt-loading" class="ofppt-loading-overlay d-none" aria-live="polite">
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status"></div>
+            <div class="mt-2 font-weight-bold text-primary">{{#str}} loading, local_ofpptdashboard {{/str}}</div>
+        </div>
+    </div>
+
+    <!-- Institutional Header & Action Bar -->
+    <div class="ofppt-header d-flex flex-wrap justify-content-between align-items-center">
+        <div class="d-flex align-items-center mb-2 mb-md-0" style="gap: 0.85rem;">
+            <img src="{{logoofppturl}}" alt="OFPPT" style="width:52px;height:52px;border-radius:50%;background:#fff;padding:2px;object-fit:cover;">
+            <div>
+                <h2>{{#str}} dashboardtitle, local_ofpptdashboard {{/str}}</h2>
+                <div class="small opacity-75">{{#str}} dashboardsubtitle, local_ofpptdashboard {{/str}}</div>
+                <span id="ofppt-active-profile-badge" class="badge badge-light text-primary mt-2 px-2 py-1">
+                    {{profilelabel}}
+                </span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+            {{#hasprofileswitch}}
+            <div class="mr-2">
+                <label for="ofppt-profile-select" class="sr-only">{{#str}} selectprofile, local_ofpptdashboard {{/str}}</label>
+                <select id="ofppt-profile-select" class="form-control form-control-sm custom-select">
+                    {{#profileoptions}}
+                        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                    {{/profileoptions}}
+                </select>
+            </div>
+            {{/hasprofileswitch}}
+
+            {{#canexport}}
+            <a id="ofppt-btn-export-excel" href="{{exportexcelurl}}" class="btn btn-success btn-sm">
+                <i class="fa fa-file-excel-o mr-1" aria-hidden="true"></i>
+                {{#str}} export_excel, local_ofpptdashboard {{/str}}
+            </a>
+            <a id="ofppt-btn-export-pdf" href="{{exportpdfurl}}" class="btn btn-danger btn-sm">
+                <i class="fa fa-file-pdf-o mr-1" aria-hidden="true"></i>
+                {{#str}} export_pdf, local_ofpptdashboard {{/str}}
+            </a>
+            {{/canexport}}
+
+            <a href="{{ticketsurl}}" class="btn btn-warning btn-sm">
+                <i class="fa fa-ticket mr-1" aria-hidden="true"></i>Réclamations
+            </a>
+            {{#canadmin}}
+            <a href="{{adminurl}}" class="btn btn-outline-light btn-sm">
+                <i class="fa fa-cogs mr-1" aria-hidden="true"></i>
+                {{#str}} admin_link, local_ofpptdashboard {{/str}}
+            </a>
+            {{/canadmin}}
+        </div>
+    </div>
+
+    <!-- Cascading Filters Bar -->
+    {{> local_ofpptdashboard/filters }}
+
+    <!-- Synthetic KPI Cards -->
+    {{> local_ofpptdashboard/kpi_cards }}
+
+    <!-- Comparison Axis Selector (Mgmt 3) -->
+    <div id="ofppt-compareby-bar" class="d-none justify-content-end align-items-center mb-2">
+        <label for="ofppt-compareby-select" class="small font-weight-bold mr-2 mb-0">Comparer par :</label>
+        <select id="ofppt-compareby-select" class="form-control form-control-sm custom-select" style="width: auto;">
+            <option value="">DR / EFP</option>
+            <option value="secteur">Secteur</option>
+            <option value="filiere">Filière</option>
+        </select>
+    </div>
+
+    <!-- Formateur At-Risk Students Alert Panel -->
+    <div id="ofppt-atrisk-panel" class="card border-danger mb-3 d-none">
+        <div class="card-body py-2">
+            <h6 class="text-danger font-weight-bold mb-2">Stagiaires à relancer (alerte pédagogique)</h6>
+            <div id="ofppt-atrisk-list" class="small"></div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-3">
+            <div class="ofppt-chart-card p-3">
+                <h5 id="ofppt-chart-comparison-title" class="mb-3">{{#str}} chart_comparison_title, local_ofpptdashboard {{/str}}</h5>
+                <div class="ofppt-chart-container">
+                    <canvas id="ofppt-chart-comparison"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="ofppt-chart-card p-3">
+                <h5 id="ofppt-chart-connections-title" class="mb-3">{{#str}} chart_connections_title, local_ofpptdashboard {{/str}}</h5>
+                <div class="ofppt-chart-container">
+                    <canvas id="ofppt-chart-connections"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 mb-3">
+            <div class="ofppt-chart-card p-3">
+                <h5 id="ofppt-chart-completion-title" class="mb-3">{{#str}} chart_completion_title, local_ofpptdashboard {{/str}}</h5>
+                <div class="ofppt-chart-container">
+                    <canvas id="ofppt-chart-completion"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Paginated & Sortable Table -->
+    {{> local_ofpptdashboard/data_table }}
+
+    <!-- Top Popular Courses (Mgmt 1/2/3) -->
+    <div id="ofppt-popular-panel" class="ofppt-table-card p-3 mb-4 d-none">
+        <h6 class="font-weight-bold text-primary mb-2">Top modules les plus consultés / actifs</h6>
+        <div id="ofppt-popular-list" class="row"></div>
+    </div>
+
+    <!-- Stagiaire Badges & Academic Record (eNote) -->
+    <div id="ofppt-stagiaire-extras" class="row mb-4 d-none">
+        <div class="col-lg-5 mb-3">
+            <div class="ofppt-table-card p-3 h-100">
+                <h6 class="font-weight-bold text-primary mb-2">Badges, Certificats &amp; Distinctions</h6>
+                <div id="ofppt-badges-list"></div>
+            </div>
+        </div>
+        <div class="col-lg-7 mb-3">
+            <div class="ofppt-table-card p-3 h-100">
+                <h6 class="font-weight-bold text-primary mb-2">Dossier Académique Officiel (eNote)</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped small mb-0">
+                        <thead><tr><th>Matricule</th><th>Module</th><th>CC</th><th>EFM</th><th>Finale</th><th>Session</th><th>Mention</th></tr></thead>
+                        <tbody id="ofppt-academic-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initial Hydrated Payload -->
+    <script type="application/json" id="ofppt-initial-payload">{{{initialjson}}}</script>
+</div>

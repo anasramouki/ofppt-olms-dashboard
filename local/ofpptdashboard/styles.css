@@ -1,0 +1,149 @@
+/**
+ * Styles for local_ofpptdashboard (OFPPT institutional theme).
+ */
+.ofppt-dashboard {
+    --ofppt-navy: #003366;
+    --ofppt-green: #007a3d;
+    --ofppt-gold: #c89d28;
+    --ofppt-bg: #f4f7fa;
+    --ofppt-border: #dce4ee;
+}
+
+.ofppt-header {
+    background: linear-gradient(135deg, var(--ofppt-navy) 0%, #004c94 60%, var(--ofppt-green) 100%);
+    color: #fff;
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.14);
+}
+
+.ofppt-header h2 {
+    color: #fff;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+}
+
+.ofppt-filter-card {
+    background: #fff;
+    border: 1px solid var(--ofppt-border);
+    border-top: 3px solid var(--ofppt-navy);
+    border-radius: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.ofppt-filter-locked {
+    background-color: #eef2f7 !important;
+    cursor: not-allowed;
+}
+
+.ofppt-kpi-card {
+    background: #fff;
+    border: 1px solid var(--ofppt-border);
+    border-left: 4px solid var(--ofppt-navy);
+    border-radius: 0.5rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    height: 100%;
+}
+
+.ofppt-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 51, 102, 0.1);
+}
+
+.ofppt-kpi-card.accent-success {
+    border-left-color: var(--ofppt-green);
+}
+
+.ofppt-kpi-card.accent-warning {
+    border-left-color: var(--ofppt-gold);
+}
+
+.ofppt-kpi-card.accent-danger {
+    border-left-color: #c92a2a;
+}
+
+.ofppt-kpi-card.accent-info {
+    border-left-color: #0b7285;
+}
+
+.ofppt-kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--ofppt-navy);
+    line-height: 1.2;
+}
+
+.ofppt-kpi-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #5c6b7a;
+}
+
+.ofppt-kpi-sub {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.ofppt-chart-card {
+    background: #fff;
+    border: 1px solid var(--ofppt-border);
+    border-radius: 0.5rem;
+    height: 100%;
+}
+
+.ofppt-chart-container {
+    position: relative;
+    height: 290px;
+    width: 100%;
+}
+
+.ofppt-table-card {
+    background: #fff;
+    border: 1px solid var(--ofppt-border);
+    border-radius: 0.5rem;
+}
+
+.ofppt-table th.sortable {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.ofppt-table th.sortable:hover {
+    background-color: #eef4fa;
+}
+
+.ofppt-badge-performant {
+    background-color: #d3f9d8;
+    color: #1b5e20;
+    font-weight: 600;
+}
+
+.ofppt-badge-surveiller {
+    background-color: #fff3bf;
+    color: #8a5a00;
+    font-weight: 600;
+}
+
+.ofppt-badge-difficulte {
+    background-color: #ffe3e3;
+    color: #a61e1e;
+    font-weight: 600;
+}
+
+.ofppt-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.72);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ofppt-loading-overlay.d-none {
+    display: none !important;
+}

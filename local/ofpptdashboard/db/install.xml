@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/ofpptdashboard/db" VERSION="20261209" COMMENT="XMLDB file for Moodle local/ofpptdashboard"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <!-- Table 1: Aggregated user learning sessions (30-min inactivity timeout from logstore_standard_log) -->
+    <TABLE NAME="local_ofppt_sessions" COMMENT="Sessions de connexion calculees depuis logstore_standard_log avec timeout de 30 minutes">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="ID de l utilisateur Moodle"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="ID du cours (module) ou 0 pour site"/>
+        <FIELD NAME="session_start" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Horodatage Unix debut de session"/>
+        <FIELD NAME="session_end" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Horodatage Unix fin de session"/>
+        <FIELD NAME="duration_seconds" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Duree de la session en secondes"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_userid_start" UNIQUE="false" FIELDS="userid, session_start"/>
+        <INDEX NAME="idx_courseid_start" UNIQUE="false" FIELDS="courseid, session_start"/>
+        <INDEX NAME="idx_session_end" UNIQUE="false" FIELDS="session_end"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table 2: Support tickets, claims, and anomalies -->
+    <TABLE NAME="local_ofppt_tickets" COMMENT="Reclamations et anomalies signalees par les stagiaires et formateurs">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="ID de l auteur du ticket"/>
+        <FIELD NAME="role_type" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="stagiaire" SEQUENCE="false" COMMENT="stagiaire ou formateur"/>
+        <FIELD NAME="efp_id" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="ID categorie Moodle du Complexe/CMC/EFP"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="ID du module concerne"/>
+        <FIELD NAME="category" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="technique" SEQUENCE="false" COMMENT="technique, pedagogique ou autre"/>
+        <FIELD NAME="severity" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="mineure" SEQUENCE="false" COMMENT="mineure, majeure ou critique"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="ouvert" SEQUENCE="false" COMMENT="ouvert, en_cours ou resolu"/>
+        <FIELD NAME="description" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Description detaillee de l anomalie"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timeresolved" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_userid_role" UNIQUE="false" FIELDS="userid, role_type"/>
+        <INDEX NAME="idx_efp_status" UNIQUE="false" FIELDS="efp_id, status"/>
+        <INDEX NAME="idx_course_cat_sev" UNIQUE="false" FIELDS="courseid, category, severity"/>
+        <INDEX NAME="idx_timecreated" UNIQUE="false" FIELDS="timecreated"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table 3: Training programmes, structuring guides, and referentials -->
+    <TABLE NAME="local_ofppt_referentiels" COMMENT="Programmes de formation, guides structurants et referentiels par secteur et filiere">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="secteur_id" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="ID categorie Moodle du secteur"/>
+        <FIELD NAME="filiere_id" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="ID categorie Moodle de la filiere"/>
+        <FIELD NAME="doc_type" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="programme_formation" SEQUENCE="false" COMMENT="programme_formation, guide_structurant ou referentiel"/>
+        <FIELD NAME="title" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Intitule du document"/>
+        <FIELD NAME="version" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="1.0" SEQUENCE="false" COMMENT="Version du referentiel"/>
+        <FIELD NAME="timepublished" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Date de publication Unix"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_secteur_filiere" UNIQUE="false" FIELDS="secteur_id, filiere_id"/>
+        <INDEX NAME="idx_doctype_pub" UNIQUE="false" FIELDS="doc_type, timepublished"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table 4: Course completeness and content freshness metadata -->
+    <TABLE NAME="local_ofppt_course_meta" COMMENT="Metadonnees de completude et d actualisation des modules">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="ID unique du cours Moodle (module)"/>
+        <FIELD NAME="has_programme" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 si le programme de formation est present"/>
+        <FIELD NAME="has_guide" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 si le guide structurant est present"/>
+        <FIELD NAME="has_evaluations" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 si les evaluations/quiz sont presentes"/>
+        <FIELD NAME="is_complete" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 si le module est complet"/>
+        <FIELD NAME="last_content_update" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Horodatage Unix de derniere mise a jour du contenu"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="uq_courseid" TYPE="unique" FIELDS="courseid"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_is_complete" UNIQUE="false" FIELDS="is_complete"/>
+        <INDEX NAME="idx_last_update" UNIQUE="false" FIELDS="last_content_update"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table 5: Synced official student grades from OFPPT eNote platform -->
+    <TABLE NAME="local_ofppt_enote_grades" COMMENT="Notes officielles des stagiaires synchronisees depuis la plateforme eNote OFPPT">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="ID de l utilisateur Moodle (stagiaire)"/>
+        <FIELD NAME="enote_matricule" TYPE="char" LENGTH="50" NOTNULL="false" SEQUENCE="false" COMMENT="Code CEF / Matricule stagiaire sur eNote"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="ID du cours Moodle (module)"/>
+        <FIELD NAME="module_code" TYPE="char" LENGTH="32" NOTNULL="false" SEQUENCE="false" COMMENT="Code module eNote (ex: M101)"/>
+        <FIELD NAME="note_cc" TYPE="number" LENGTH="5" DECIMALS="2" NOTNULL="false" SEQUENCE="false" COMMENT="Note Controle Continu (/20)"/>
+        <FIELD NAME="note_efm" TYPE="number" LENGTH="5" DECIMALS="2" NOTNULL="false" SEQUENCE="false" COMMENT="Note Examen de Fin de Module (/20)"/>
+        <FIELD NAME="note_finale" TYPE="number" LENGTH="5" DECIMALS="2" NOTNULL="true" DEFAULT="0.00" SEQUENCE="false" COMMENT="Note finale officielle eNote (/20)"/>
+        <FIELD NAME="session_exam" TYPE="char" LENGTH="32" NOTNULL="false" DEFAULT="normale" SEQUENCE="false" COMMENT="Session normale ou rattrapage"/>
+        <FIELD NAME="timesynced" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Horodatage Unix de derniere synchronisation eNote"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="uq_user_course" TYPE="unique" FIELDS="userid, courseid"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_courseid" UNIQUE="false" FIELDS="courseid"/>
+        <INDEX NAME="idx_timesynced" UNIQUE="false" FIELDS="timesynced"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table 6: Pre-calculated nightly KPI snapshots for national scalability (300k+ trainees) -->
+    <TABLE NAME="local_ofppt_kpi_snapshots" COMMENT="Agregats KPI pre-calcules chaque nuit par DR, EFP, Secteur et Filiere pour haute performance">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="entity_type" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="dr, efp, secteur ou filiere"/>
+        <FIELD NAME="entity_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="ID categorie Moodle"/>
+        <FIELD NAME="parent_id" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="ID categorie parente"/>
+        <FIELD NAME="entity_name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="enrolled" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="active" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="conn_rate" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0.0" SEQUENCE="false"/>
+        <FIELD NAME="avg_progress" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0.0" SEQUENCE="false"/>
+        <FIELD NAME="completion_rate" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0.0" SEQUENCE="false"/>
+        <FIELD NAME="success_rate" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0.0" SEQUENCE="false"/>
+        <FIELD NAME="attendance_rate" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0.0" SEQUENCE="false"/>
+        <FIELD NAME="incomplete_modules" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="perf_index" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0.0" SEQUENCE="false"/>
+        <FIELD NAME="timecalculated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="uq_entity" UNIQUE="true" FIELDS="entity_type, entity_id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_type_parent" UNIQUE="false" FIELDS="entity_type, parent_id"/>
+        <INDEX NAME="idx_type_perf" UNIQUE="false" FIELDS="entity_type, perf_index"/>
+        <INDEX NAME="idx_timecalculated" UNIQUE="false" FIELDS="timecalculated"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

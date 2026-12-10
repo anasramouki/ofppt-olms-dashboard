@@ -1,0 +1,16 @@
+{{!
+    @template local_ofpptdashboard/kpi_cards
+
+    Synthetic KPI summary cards grid.
+}}
+<div id="ofppt-kpi-grid" class="row mb-3">
+    {{#kpis}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-3">
+        <div class="ofppt-kpi-card accent-{{accent}} p-3">
+            <div class="ofppt-kpi-label mb-1">{{label}}</div>
+            <div class="ofppt-kpi-value">{{value}}</div>
+            <div class="ofppt-kpi-sub mt-1">{{sub}}</div>
+        </div>
+    </div>
+    {{/kpis}}
+</div>

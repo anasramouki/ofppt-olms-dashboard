@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OLMS OFPPT — Tableau de bord de pilotage</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="/styles.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .olms-login-wrapper {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 122, 61, 0.32), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(240, 125, 0, 0.22), transparent 40%),
+        linear-gradient(135deg, #091829 0%, #0d2b4e 52%, #063b2b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .olms-login-shell {
+      max-width: 980px;
+      width: 100%;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 28px 70px rgba(4, 15, 30, 0.48);
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+    }
+    @media (max-width: 820px) {
+      .olms-login-shell { grid-template-columns: 1fr; }
+    }
+    .olms-brand-pane {
+      background: linear-gradient(160deg, #0b1f38 0%, #003366 62%, #005c38 100%);
+      color: #fff;
+      padding: 2.25rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .olms-brand-pane::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 15%, rgba(240, 125, 0, 0.16), transparent 45%);
+      pointer-events: none;
+    }
+    .olms-logo-pair {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+    .olms-logo-ofppt {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      padding: 3px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .olms-logo-dpa {
+      height: 48px;
+      background: #fff;
+      border-radius: 0.65rem;
+      padding: 5px 10px;
+      object-fit: contain;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .olms-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 0.6rem;
+    }
+    .olms-feature-item i {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f7a631;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    .olms-form-pane {
+      padding: 2.25rem 2.25rem 1.75rem;
+      background: #fff;
+    }
+    .olms-btn-login {
+      background: linear-gradient(135deg, #003366 0%, #006699 55%, #007a3d 100%);
+      border: none;
+      border-radius: 0.55rem;
+      padding: 0.68rem 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .olms-btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 51, 102, 0.28);
+    }
+    .demo-tab-btn {
+      font-size: 0.74rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+    }
+    .demo-tab-btn.active {
+      background-color: #003366 !important;
+      color: #fff !important;
+      border-color: #003366 !important;
+    }
+    .demo-pill {
+      cursor: pointer;
+      font-size: 0.76rem;
+      border-radius: 0.45rem;
+      transition: all 0.15s ease;
+    }
+    .demo-pill:hover {
+      background-color: #003366 !important;
+      color: #fff !important;
+      border-color: #003366 !important;
+    }
+    .hdr-logo-ofppt {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 2px;
+      object-fit: cover;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+    }
+    .hdr-logo-dpa {
+      height: 36px;
+      background: #fff;
+      border-radius: 0.45rem;
+      padding: 3px 8px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body class="bg-light">
+<a href="#kpi-grid" class="visually-hidden-focusable position-absolute top-0 start-0 bg-primary text-white p-2">Aller au contenu principal</a>
+
+<!-- ===================== LOGIN VIEW ===================== -->
+<div id="login-view" class="olms-login-wrapper d-none">
+  <div class="olms-login-shell">
+    <!-- Left Brand & Institutional Hero -->
+    <div class="olms-brand-pane">
+      <div class="olms-logo-pair">
+        <img src="/assets/logo_ofppt.jpg" alt="Logo OFPPT" class="olms-logo-ofppt">
+        <img src="/assets/logo_dpa.png" alt="Logo DPA DataProtech" class="olms-logo-dpa">
+      </div>
+
+      <div class="my-4 position-relative" style="z-index:1;">
+        <div class="small text-uppercase fw-bold mb-1" style="color:#f7a631; letter-spacing:0.09em;">
+          OFPPT · PLATEFORME OLMS
+        </div>
+        <h2 class="h3 fw-bold text-white mb-0">Tableau de Bord de Pilotage Multi-Niveaux</h2>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center small pt-2 border-top border-light border-opacity-25 position-relative" style="z-index:1; color:rgba(255,255,255,0.7);">
+        <span>OFPPT</span>
+        <span>Powered by <strong>DPA</strong></span>
+      </div>
+    </div>
+
+    <!-- Right Authentication Form -->
+    <div class="olms-form-pane">
+      <div class="mb-3">
+        <h4 class="fw-bold text-dark mb-1">Authentification</h4>
+        <div class="small text-muted">Connectez-vous avec votre identifiant OLMS pour accéder à votre espace.</div>
+      </div>
+
+      <div id="login-error" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+      <form id="login-form">
+        <div class="mb-3">
+          <label for="login-username" class="form-label small fw-bold text-secondary">Nom d'utilisateur OLMS</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fa-solid fa-user text-primary"></i></span>
+            <input type="text" id="login-username" class="form-control" placeholder="ex: admin.central, dr.casablanca, stag.001" required autocomplete="username">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="login-password" class="form-label small fw-bold text-secondary">Mot de passe</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-primary"></i></span>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" id="toggle-pw" class="btn btn-outline-secondary" title="Afficher/Masquer">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="btn-login-submit" class="btn btn-primary olms-btn-login w-100 text-white">
+          <i class="fa-solid fa-right-to-bracket me-2"></i>Se connecter à la plateforme
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-muted"><i class="fa-solid fa-key me-1"></i>Accès rapide démo</span>
+          <span class="badge bg-light text-secondary border">Mot de passe : <code>Ofppt@2026</code></span>
+        </div>
+        <div id="demo-role-tabs" class="d-flex flex-wrap gap-1 mb-2">
+          <button type="button" class="btn btn-outline-secondary demo-tab-btn active" data-role="mgmt">Management</button>
+          <button type="button" class="btn btn-outline-secondary demo-tab-btn" data-role="formateur">Formateurs</button>
+          <button type="button" class="btn btn-outline-secondary demo-tab-btn" data-role="stagiaire">Stagiaires</button>
+        </div>
+        <div id="demo-pills" class="d-flex flex-wrap gap-1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD VIEW ===================== -->
+<div id="dashboard-view" role="main" aria-label="Tableau de bord OFPPT" class="container-fluid py-3 px-4 ofppt-dashboard d-none">
+
+  <!-- Authenticated Session Bar -->
+  <div class="alert alert-light border shadow-sm d-flex flex-wrap justify-content-between align-items-center mb-3 py-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="badge bg-success"><i class="fa-solid fa-shield-halved me-1"></i>Session Authentifiée</span>
+      <span class="small text-muted">Connecté : <strong id="auth-fullname"></strong> (<code id="auth-username"></code>)</span>
+      <button id="btn-db-info" class="btn btn-outline-secondary btn-sm py-0 px-2" type="button">
+        <i class="fa-solid fa-database me-1"></i>Tables Moodle
+      </button>
+      <button id="btn-tickets" class="btn btn-outline-warning btn-sm py-0 px-2" type="button">
+        <i class="fa-solid fa-ticket me-1"></i>Réclamations
+      </button>
+      <button id="btn-sys-health" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" type="button">
+        <i class="fa-solid fa-heart-pulse me-1"></i>Monitoring Système &amp; Utilisateurs
+      </button>
+    </div>
+    <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+      <select id="lang-select" aria-label="Langue" class="form-select form-select-sm" style="width: auto;">
+        <option value="fr" selected>FR</option>
+        <option value="en">EN</option>
+        <option value="ar">العربية</option>
+      </select>
+      <div id="profile-switcher-wrap" class="d-none align-items-center gap-2">
+        <label for="profile-select" class="small fw-bold mb-0">Vue :</label>
+        <select id="profile-select" class="form-select form-select-sm" style="min-width: 220px;"></select>
+      </div>
+      <button id="btn-logout" class="btn btn-outline-danger btn-sm" type="button">
+        <i class="fa-solid fa-right-from-bracket me-1"></i>Déconnexion
+      </button>
+    </div>
+  </div>
+
+  <!-- Collapsible Tickets & Reclamations Panel -->
+  <div id="tickets-panel" class="card mb-3 border-warning d-none">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-ticket me-1"></i>Gestion des Réclamations &amp; Anomalies</h6>
+        <button type="button" class="btn-close btn-sm" onclick="document.getElementById('tickets-panel').classList.add('d-none')"></button>
+      </div>
+      <div id="ticket-create-wrap" class="border rounded p-2 mb-3 bg-light d-none">
+        <strong class="small d-block mb-2">Signaler une réclamation / anomalie</strong>
+        <form id="ticket-create-form" class="row g-2">
+          <div class="col-md-3">
+            <select id="tk-cat" class="form-select form-select-sm">
+              <option value="technique">Technique</option>
+              <option value="pedagogique">Pédagogique</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select id="tk-sev" class="form-select form-select-sm">
+              <option value="mineure">Mineure</option>
+              <option value="majeure">Majeure</option>
+              <option value="critique">Critique</option>
+            </select>
+          </div>
+          <div class="col-md-4"><input id="tk-desc" class="form-control form-control-sm" placeholder="Description du problème..." required></div>
+          <div class="col-md-2"><button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">Envoyer</button></div>
+        </form>
+      </div>
+      <div class="table-responsive" style="max-height: 240px; overflow-y: auto;">
+        <table class="table table-sm table-striped small mb-0">
+          <thead><tr><th>Date</th><th>Auteur</th><th>Module</th><th>Catégorie</th><th>Gravité</th><th>Description</th><th>Statut</th></tr></thead>
+          <tbody id="tickets-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsible Admin System Health, Security Logs & User Creation -->
+  <div id="sys-panel" class="card mb-3 border-primary d-none">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-server me-1"></i>Surveillance Système, Sécurité &amp; Gestion Utilisateurs (Admin)</h6>
+        <button type="button" class="btn-close btn-sm" onclick="document.getElementById('sys-panel').classList.add('d-none')"></button>
+      </div>
+      <div id="sys-metrics" class="row g-2 mb-3"></div>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <strong class="small text-primary d-block mb-1">Journaux d'activité &amp; détection d'intrusion (20 derniers événements)</strong>
+          <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+            <table class="table table-sm table-striped small mb-0">
+              <thead><tr><th>Date/Heure</th><th>Utilisateur</th><th>Événement</th><th>IP</th></tr></thead>
+              <tbody id="sys-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <strong class="small text-primary d-block mb-1">Créer un utilisateur OLMS</strong>
+          <div id="create-user-msg" class="small mb-2"></div>
+          <form id="create-user-form" class="row g-2">
+            <div class="col-6"><input id="nu-user" class="form-control form-control-sm" placeholder="Identifiant" required></div>
+            <div class="col-6"><input id="nu-pw" class="form-control form-control-sm" value="Ofppt@2026" placeholder="Mot de passe" required></div>
+            <div class="col-6"><input id="nu-fn" class="form-control form-control-sm" placeholder="Prénom" required></div>
+            <div class="col-6"><input id="nu-ln" class="form-control form-control-sm" placeholder="Nom" required></div>
+            <div class="col-6">
+              <select id="nu-role" class="form-select form-select-sm">
+                <option value="student">Stagiaire</option>
+                <option value="editingteacher">Formateur</option>
+                <option value="mgmt1">Directeur EFP (Mgmt 1)</option>
+                <option value="mgmt2">Directeur DR (Mgmt 2)</option>
+                <option value="mgmt3">Admin Central (Mgmt 3)</option>
+              </select>
+            </div>
+            <div class="col-6"><button type="submit" class="btn btn-success btn-sm w-100">Créer le compte</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsible DB Inspector -->
+  <div id="db-inspector" class="card mb-3 d-none">
+    <div class="card-body py-2">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong class="text-primary small">Tables SQLite Moodle (<code>mdl_*</code> + <code>mdl_local_ofppt_*</code>)</strong>
+        <button type="button" class="btn-close btn-sm" onclick="document.getElementById('db-inspector').classList.add('d-none')"></button>
+      </div>
+      <div id="db-tables-grid" class="row g-2 small"></div>
+    </div>
+  </div>
+
+  <!-- Institutional Header -->
+  <div class="ofppt-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <img src="/assets/logo_ofppt.jpg" alt="Logo OFPPT" class="hdr-logo-ofppt">
+      <div>
+        <h2 class="h4 mb-1">Tableau de bord de pilotage OFPPT</h2>
+        <div class="small opacity-75">Office de la Formation Professionnelle et de la Promotion du Travail — Suivi multi-niveaux (12 DR)</div>
+        <span id="profile-badge" class="badge bg-light text-primary mt-2 px-2 py-1"></span>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <a id="btn-export-excel" href="#" class="btn btn-success btn-sm">
+        <i class="fa-solid fa-file-excel me-1"></i>Exporter Excel (.xlsx)
+      </a>
+      <a id="btn-export-pdf" href="#" target="_blank" class="btn btn-danger btn-sm">
+        <i class="fa-solid fa-file-pdf me-1"></i>Exporter PDF
+      </a>
+    </div>
+  </div>
+
+  <!-- Cascading Filters -->
+  <div class="ofppt-filter-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-filter me-1"></i>Filtres de pilotage (en cascade)</h6>
+      <button type="button" id="btn-reset" class="btn btn-link btn-sm p-0">Réinitialiser</button>
+    </div>
+    <div class="row g-2">
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Direction Régionale (DR) <i id="lock-drid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-drid" data-filter="drid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Complexe / CMC / EFP <i id="lock-efpid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-efpid" data-filter="efpid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Secteur <i id="lock-secteurid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-secteurid" data-filter="secteurid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Filière <i id="lock-filiereid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-filiereid" data-filter="filiereid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Module <i id="lock-courseid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-courseid" data-filter="courseid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Groupe <i id="lock-groupid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-groupid" data-filter="groupid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Formateur <i id="lock-trainerid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-trainerid" data-filter="trainerid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Stagiaire <i id="lock-studentid" class="fa-solid fa-lock text-muted ms-1 d-none"></i></label>
+        <select id="f-studentid" data-filter="studentid" class="form-select form-select-sm cascade-select"></select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Date début</label>
+        <input type="date" id="f-datefrom" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Date fin</label>
+        <input type="date" id="f-dateto" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="small fw-bold mb-1">Statut</label>
+        <select id="f-status" class="form-select form-select-sm">
+          <option value="">Tous les statuts</option>
+          <option value="acheve">Achevé</option>
+          <option value="en_cours">En cours</option>
+          <option value="non_commence">Non commencé</option>
+          <option value="en_difficulte">En difficulté</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-6 d-flex align-items-end">
+        <button type="button" id="btn-apply" class="btn btn-primary btn-sm w-100">
+          <i class="fa-solid fa-rotate me-1"></i>Appliquer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div id="kpi-grid" class="row g-3 mb-4"></div>
+
+  <!-- Comparison Axis Selector (Mgmt 3) -->
+  <div id="compareby-bar" class="d-none justify-content-end align-items-center mb-2 gap-2">
+    <label for="f-compareby" class="small fw-bold mb-0">Comparer par :</label>
+    <select id="f-compareby" class="form-select form-select-sm" style="width: auto;">
+      <option value="">Direction Régionale (DR) / EFP</option>
+      <option value="secteur">Secteur (inter-secteurs)</option>
+      <option value="filiere">Filière (inter-filières)</option>
+    </select>
+  </div>
+
+  <!-- Formateur At-Risk Students Alert Panel -->
+  <div id="atrisk-panel" class="card border-danger mb-3 d-none">
+    <div class="card-body py-2">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <h6 class="text-danger fw-bold mb-0"><i class="fa-solid fa-triangle-exclamation me-1"></i>Stagiaires à relancer (Alerte pédagogique)</h6>
+        <span id="atrisk-count" class="badge bg-danger"></span>
+      </div>
+      <div id="atrisk-list" class="small"></div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="ofppt-chart-card p-3">
+        <h6 id="chart-comp-title" class="fw-bold text-primary mb-3">Comparaison</h6>
+        <div class="ofppt-chart-container"><canvas id="chart-comp"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="ofppt-chart-card p-3">
+        <h6 id="chart-conn-title" class="fw-bold text-primary mb-3">Évolution des connexions</h6>
+        <div class="ofppt-chart-container"><canvas id="chart-conn"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-2">
+      <div class="ofppt-chart-card p-3">
+        <h6 id="chart-done-title" class="fw-bold text-primary mb-3">Répartition</h6>
+        <div class="ofppt-chart-container"><canvas id="chart-done"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Table -->
+  <div class="ofppt-table-card p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h6 class="mb-0 fw-bold text-primary">Vue détaillée</h6>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div id="table-gm-pickers" class="d-none align-items-center gap-2">
+          <select id="t-module-select" aria-label="Choisir un module" class="form-select form-select-sm" style="min-width: 210px;"></select>
+          <select id="t-group-select" aria-label="Choisir un groupe" class="form-select form-select-sm" style="min-width: 170px;"></select>
+        </div>
+        <input type="search" id="table-search" class="form-control form-control-sm" placeholder="Rechercher..." style="max-width: 220px;">
+      </div>
+    </div>
+    <div id="table-pick-prompt" class="alert alert-info py-3 mb-2 d-none text-center small">
+      <i class="fa-solid fa-hand-pointer me-1"></i>
+      Sélectionnez au moins <strong>deux filtres</strong> (ex. <strong>Module + Groupe</strong>, <strong>Stagiaire + Statut</strong>, <strong>Module + Statut</strong>…) pour afficher l'avancement détaillé des stagiaires.
+    </div>
+    <div id="table-wrapper" class="table-responsive">
+      <table class="table table-hover table-striped table-sm ofppt-table mb-2">
+        <thead id="table-head" class="table-light"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+      <div id="table-info" class="small text-muted" aria-live="polite"></div>
+      <div class="btn-group btn-group-sm">
+        <button id="page-prev" class="btn btn-outline-secondary">&laquo; Précédent</button>
+        <button id="page-next" class="btn btn-outline-secondary">Suivant &raquo;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Popular Courses (Mgmt 2 / Mgmt 3) -->
+  <div id="popular-panel" class="ofppt-table-card p-3 mb-4 d-none">
+    <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-fire me-1 text-warning"></i>Top Modules les plus consultés / actifs</h6>
+    <div id="popular-list" class="row g-2"></div>
+  </div>
+
+  <!-- Stagiaire Badges, Certificates & Academic Record (eNote) -->
+  <div id="stagiaire-extras" class="row g-3 mb-4 d-none">
+    <div class="col-lg-5">
+      <div class="ofppt-table-card p-3 h-100">
+        <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-award me-1"></i>Badges, Certificats &amp; Distinctions</h6>
+        <div id="badges-list" class="d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="ofppt-table-card p-3 h-100">
+        <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-graduation-cap me-1"></i>Dossier Académique Officiel (eNote)</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped small mb-0">
+            <thead class="table-light">
+              <tr><th>Matricule CEF</th><th>Module</th><th>CC (/20)</th><th>EFM (/20)</th><th>Finale</th><th>Session</th><th>Mention</th></tr>
+            </thead>
+            <tbody id="academic-record-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ORDER = ['drid','efpid','secteurid','filiereid','courseid','groupid','trainerid','studentid'];
+const MAP = {drid:'dr',efpid:'efp',secteurid:'secteur',filiereid:'filiere',courseid:'module',groupid:'groupe',trainerid:'formateur',studentid:'stagiaire'};
+
+const state = {
+  profile: '', sortby: '', sortdir: 'DESC', page: 0, perpage: 15, totalpages: 1,
+  charts: {comp: null, conn: null, done: null},
+};
+
+const esc = (v) => { const d = document.createElement('div'); d.textContent = (v === null || v === undefined) ? '-' : String(v); return d.innerHTML; };
+const toUnix = (iso, end=false) => iso ? Math.floor(Date.parse(iso + (end ? 'T23:59:59Z' : 'T00:00:00Z')) / 1000) : 0;
+
+function showLogin() {
+  document.getElementById('dashboard-view').classList.add('d-none');
+  document.getElementById('login-view').classList.remove('d-none');
+}
+
+function showDashboard(user) {
+  document.getElementById('login-view').classList.add('d-none');
+  document.getElementById('dashboard-view').classList.remove('d-none');
+  document.getElementById('auth-fullname').textContent = user.fullname;
+  document.getElementById('auth-username').textContent = user.username;
+  state.profile = user.profile;
+  state.page = 0;
+  state.sortby = '';
+
+  const wrap = document.getElementById('profile-switcher-wrap');
+  const psel = document.getElementById('profile-select');
+  const sysBtn = document.getElementById('btn-sys-health');
+  const isAdmin = user.available_profiles && user.available_profiles.some(p => p.value === 'mgmt3');
+  sysBtn.classList.toggle('d-none', !isAdmin);
+  document.getElementById('sys-panel').classList.add('d-none');
+
+  if (user.available_profiles && user.available_profiles.length > 1) {
+    wrap.classList.remove('d-none');
+    wrap.classList.add('d-flex');
+    psel.innerHTML = user.available_profiles.map(p =>
+      `<option value="${esc(p.value)}" ${p.value === user.profile ? 'selected' : ''}>${esc(p.label)}</option>`
+    ).join('');
+  } else {
+    wrap.classList.add('d-none');
+    wrap.classList.remove('d-flex');
+  }
+  ORDER.forEach(k => { const el = document.getElementById('f-' + k); el.value = '0'; });
+  loadDashboard();
+}
+
+function setDefaultDates() {
+  const now = new Date();
+  const past = new Date(now.getTime() - 90 * 86400 * 1000);
+  document.getElementById('f-datefrom').value = past.toISOString().slice(0, 10);
+  document.getElementById('f-dateto').value = now.toISOString().slice(0, 10);
+}
+
+function collectParams() {
+  const p = new URLSearchParams();
+  p.set('profile', state.profile);
+  ORDER.forEach(k => p.set(k, document.getElementById('f-' + k).value || '0'));
+  p.set('datefrom', toUnix(document.getElementById('f-datefrom').value, false));
+  p.set('dateto', toUnix(document.getElementById('f-dateto').value, true));
+  p.set('status', document.getElementById('f-status').value || '');
+  p.set('compareby', document.getElementById('f-compareby')?.value || '');
+  p.set('search', document.getElementById('table-search').value.trim());
+  p.set('sortby', state.sortby);
+  p.set('sortdir', state.sortdir);
+  p.set('page', state.page);
+  p.set('perpage', state.perpage);
+  return p;
+}
+
+function syncExports(params) {
+  const ex = new URLSearchParams(params); ex.set('format', 'xlsx');
+  const pd = new URLSearchParams(params); pd.set('format', 'pdf');
+  document.getElementById('btn-export-excel').href = '/export?' + ex.toString();
+  document.getElementById('btn-export-pdf').href = '/export?' + pd.toString();
+}
+
+function renderCascade(cascade) {
+  ORDER.forEach(k => {
+    const sel = document.getElementById('f-' + k);
+    const lock = document.getElementById('lock-' + k);
+    const data = cascade[MAP[k]] || {options: [], locked: false};
+    const opts = data.options || [];
+    const hasSelected = opts.some(o => o.selected);
+    const allOption = (data.locked && hasSelected) ? '' : '<option value="0">Tous</option>';
+    sel.innerHTML = allOption + opts.map(o =>
+      `<option value="${o.id}" ${o.selected ? 'selected' : ''}>${esc(o.name)}</option>`
+    ).join('');
+    sel.disabled = Boolean(data.locked);
+    sel.classList.toggle('ofppt-filter-locked', Boolean(data.locked));
+    lock.classList.toggle('d-none', !data.locked);
+  });
+}
+
+function renderKpis(kpis) {
+  document.getElementById('kpi-grid').innerHTML = (kpis || []).map(k => `
+    <div class="col-xl-3 col-md-4 col-sm-6">
+      <div class="ofppt-kpi-card accent-${esc(k.accent || 'primary')} p-3">
+        <div class="ofppt-kpi-label mb-1">${esc(k.label)}</div>
+        <div class="ofppt-kpi-value">${esc(k.value)}</div>
+        <div class="ofppt-kpi-sub mt-1">${esc(k.sub || '')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCharts(ch) {
+  ['comp', 'conn', 'done'].forEach(k => { if (state.charts[k]) { state.charts[k].destroy(); state.charts[k] = null; } });
+  if (!ch) return;
+  if (ch.comparison) {
+    document.getElementById('chart-comp-title').textContent = ch.comparison.title;
+    state.charts.comp = new Chart(document.getElementById('chart-comp'), {
+      type: 'bar',
+      data: {labels: ch.comparison.labels, datasets: ch.comparison.datasets},
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'bottom'}}, scales: {y: {beginAtZero: true}}},
+    });
+  }
+  if (ch.connections) {
+    document.getElementById('chart-conn-title').textContent = ch.connections.title;
+    state.charts.conn = new Chart(document.getElementById('chart-conn'), {
+      type: 'line',
+      data: {labels: ch.connections.labels, datasets: (ch.connections.datasets || []).map(d => ({...d, fill: true, tension: 0.3}))},
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'bottom'}}, scales: {y: {beginAtZero: true}}},
+    });
+  }
+  if (ch.completion) {
+    document.getElementById('chart-done-title').textContent = ch.completion.title;
+    state.charts.done = new Chart(document.getElementById('chart-done'), {
+      type: 'doughnut',
+      data: {labels: ch.completion.labels, datasets: [{data: ch.completion.data, backgroundColor: ['#007a3d', '#c89d28', '#c92a2a']}]},
+      options: {responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: {legend: {position: 'bottom'}}},
+    });
+  }
+}
+
+function renderTable(tbl) {
+  const thead = document.getElementById('table-head');
+  const tbody = document.getElementById('table-body');
+  const promptBox = document.getElementById('table-pick-prompt');
+  const tableWrap = document.getElementById('table-wrapper');
+  const cols = tbl.columns || [];
+  const rows = tbl.rows || [];
+  state.page = tbl.page || 0;
+  state.totalpages = tbl.totalpages || 1;
+
+  // In Formateur view, show results as soon as >= 2 criteria are picked (or a specific Stagiaire/Groupe)
+  const secVal = parseInt(document.getElementById('f-secteurid').value || '0', 10);
+  const filVal = parseInt(document.getElementById('f-filiereid').value || '0', 10);
+  const modVal = parseInt(document.getElementById('f-courseid').value || '0', 10);
+  const grpVal = parseInt(document.getElementById('f-groupid').value || '0', 10);
+  const stuVal = parseInt(document.getElementById('f-studentid').value || '0', 10);
+  const stVal  = document.getElementById('f-status').value || '';
+  const srch   = document.getElementById('table-search').value.trim();
+  const activeCount = [secVal > 0, filVal > 0, modVal > 0, grpVal > 0, stuVal > 0, stVal !== '', srch !== ''].filter(Boolean).length;
+
+  if (state.profile === 'formateur' && activeCount < 2 && stuVal === 0 && grpVal === 0) {
+    promptBox.classList.remove('d-none');
+    tableWrap.classList.add('d-none');
+    document.getElementById('table-info').textContent = 'Sélectionnez au moins deux filtres (ou un Stagiaire / Groupe) pour afficher les résultats.';
+    document.getElementById('page-prev').disabled = true;
+    document.getElementById('page-next').disabled = true;
+    return;
+  }
+  promptBox.classList.add('d-none');
+  tableWrap.classList.remove('d-none');
+
+  thead.innerHTML = '<tr>' + cols.map(c => {
+    const arrow = state.sortby === c.key ? (state.sortdir === 'ASC' ? ' ▲' : ' ▼') : ' ⇅';
+    return `<th class="sortable" data-sort="${esc(c.key)}">${esc(c.label)}<span class="small text-muted">${arrow}</span></th>`;
+  }).join('') + '</tr>';
+
+  thead.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.sort;
+    state.sortdir = (state.sortby === k && state.sortdir === 'DESC') ? 'ASC' : 'DESC';
+    state.sortby = k;
+    state.page = 0;
+    loadDashboard();
+  }));
+
+  tbody.innerHTML = rows.length === 0
+    ? `<tr><td colspan="${Math.max(1, cols.length)}" class="text-center text-muted py-3">Aucun enregistrement trouvé.</td></tr>`
+    : rows.map(r => '<tr>' + cols.map(c => {
+        if (c.key === 'status_label') return `<td><span class="badge px-2 py-1 ${esc(r.badge_class)}">${esc(r[c.key])}</span></td>`;
+        if (c.key === 'progress' && r[c.key] !== null && r[c.key] !== undefined) {
+          const pct = Math.min(100, Math.max(0, Number(r[c.key])));
+          const barCls = pct >= 75 ? 'bg-success' : (pct >= 50 ? 'bg-warning' : 'bg-danger');
+          return `<td style="min-width:130px"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height:8px"><div class="progress-bar ${barCls}" style="width:${pct}%"></div></div><span class="small fw-bold">${pct}%</span></div></td>`;
+        }
+        return `<td>${esc(r[c.key])}</td>`;
+      }).join('') + '</tr>').join('');
+
+  const tot = tbl.total || 0;
+  const start = tot === 0 ? 0 : state.page * state.perpage + 1;
+  const end = Math.min(tot, (state.page + 1) * state.perpage);
+  document.getElementById('table-info').textContent = `Affichage de ${start} à ${end} sur ${tot} entrées (Page ${state.page + 1} / ${state.totalpages})`;
+  document.getElementById('page-prev').disabled = state.page <= 0;
+  document.getElementById('page-next').disabled = (state.page + 1) >= state.totalpages;
+}
+
+async function loadDashboard() {
+  const params = collectParams();
+  syncExports(params);
+  const res = await fetch('/api/dashboard?' + params.toString());
+  if (res.status === 401) { showLogin(); return; }
+  const data = await res.json();
+  document.getElementById('profile-badge').textContent = data.profilelabel;
+  renderCascade(data.cascade);
+  renderTablePickers(data);
+  renderKpis(data.kpis);
+  renderCharts(data.charts);
+  renderTable(data.table);
+  renderStagiaireExtras(data);
+  renderNewWidgets(data);
+  syncExports(collectParams());
+}
+
+function renderNewWidgets(data) {
+  // Comparison axis bar (Mgmt 3 only)
+  const cmpBar = document.getElementById('compareby-bar');
+  const showCmp = data.profile === 'mgmt3';
+  cmpBar.classList.toggle('d-none', !showCmp);
+  cmpBar.classList.toggle('d-flex', showCmp);
+
+  // Formateur At-Risk alert panel
+  const rPanel = document.getElementById('atrisk-panel');
+  const risks = data.at_risk_students || [];
+  rPanel.classList.toggle('d-none', data.profile !== 'formateur' || risks.length === 0);
+  if (data.profile === 'formateur' && risks.length > 0) {
+    document.getElementById('atrisk-count').textContent = risks.length + ' alerte(s)';
+    document.getElementById('atrisk-list').innerHTML = risks.map(a =>
+      `<div class="py-1 border-bottom d-flex justify-content-between flex-wrap"><span><strong>${esc(a.student)}</strong> (${esc(a.groupe)} · ${esc(a.module)})</span><span class="text-danger fw-semibold">${esc(a.reasons)}</span></div>`
+    ).join('');
+  }
+
+  // Popular courses (Mgmt 2 / Mgmt 3)
+  const pPanel = document.getElementById('popular-panel');
+  const pops = data.popular_courses || [];
+  pPanel.classList.toggle('d-none', pops.length === 0);
+  if (pops.length > 0) {
+    document.getElementById('popular-list').innerHTML = pops.map((c, idx) =>
+      `<div class="col-md-4 col-sm-6"><div class="border rounded p-2 bg-light small"><div class="fw-bold text-primary">#${idx+1} ${esc(c.course)}</div><div class="text-muted">${esc(c.sessions)} sessions · ${esc(c.learners)} stagiaires · ${esc(c.duration)}</div></div></div>`
+    ).join('');
+  }
+
+  // Simplify top filter bar in Formateur view (hide redundant locked DR/EFP/Formateur selects)
+  ['drid', 'efpid', 'trainerid'].forEach(k => {
+    const col = document.getElementById('f-' + k)?.closest('.col-md-3');
+    if (col) col.classList.toggle('d-none', data.profile === 'formateur');
+  });
+}
+
+async function loadTickets() {
+  const r = await fetch('/api/tickets');
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById('ticket-create-wrap').classList.toggle('d-none', d.is_manager);
+  const body = document.getElementById('tickets-body');
+  body.innerHTML = (d.tickets || []).map(t => {
+    const stCell = d.is_manager
+      ? `<select class="form-select form-select-sm tk-status-sel" data-tid="${t.id}" style="width:110px">
+           <option value="ouvert" ${t.status==='ouvert'?'selected':''}>ouvert</option>
+           <option value="en_cours" ${t.status==='en_cours'?'selected':''}>en_cours</option>
+           <option value="resolu" ${t.status==='resolu'?'selected':''}>resolu</option>
+         </select>`
+      : `<span class="badge bg-secondary">${esc(t.status)}</span>`;
+    return `<tr><td>${esc(t.date)}</td><td>${esc(t.author)}</td><td>${esc(t.module)}</td><td>${esc(t.category)}</td><td>${esc(t.severity)}</td><td>${esc(t.description)}</td><td>${stCell}</td></tr>`;
+  }).join('');
+  body.querySelectorAll('.tk-status-sel').forEach(sel => sel.addEventListener('change', async () => {
+    await fetch('/api/tickets/status', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ticketid: parseInt(sel.dataset.tid, 10), status: sel.value}),
+    });
+    loadDashboard();
+  }));
+}
+
+function renderTablePickers(data) {
+  const wrap = document.getElementById('table-gm-pickers');
+  const modSel = document.getElementById('t-module-select');
+  const grpSel = document.getElementById('t-group-select');
+  if (data.profile !== 'formateur') {
+    wrap.classList.add('d-none');
+    wrap.classList.remove('d-flex');
+    return;
+  }
+  wrap.classList.remove('d-none');
+  wrap.classList.add('d-flex');
+  const mods = (data.cascade.module && data.cascade.module.options) || [];
+  const grps = (data.cascade.groupe && data.cascade.groupe.options) || [];
+  modSel.innerHTML = '<option value="0">-- Choisir un Module --</option>' + mods.map(o =>
+    `<option value="${o.id}" ${o.selected ? 'selected' : ''}>${esc(o.name)}</option>`
+  ).join('');
+  grpSel.innerHTML = '<option value="0">-- Choisir un Groupe --</option>' + grps.map(o =>
+    `<option value="${o.id}" ${o.selected ? 'selected' : ''}>${esc(o.name)}</option>`
+  ).join('');
+}
+
+function renderStagiaireExtras(data) {
+  const box = document.getElementById('stagiaire-extras');
+  if (data.profile !== 'stagiaire') { box.classList.add('d-none'); return; }
+  box.classList.remove('d-none');
+  const bl = document.getElementById('badges-list');
+  const badges = data.badges || [];
+  bl.innerHTML = badges.length === 0
+    ? '<div class="small text-muted">Aucun badge obtenu pour le moment.</div>'
+    : badges.map(b => `
+      <div class="border rounded p-2 d-flex align-items-center gap-3 bg-light">
+        <div class="text-warning fs-4"><i class="fa-solid ${esc(b.icon || 'fa-award')}"></i></div>
+        <div>
+          <div class="fw-bold small text-primary">${esc(b.name)} <span class="badge bg-secondary ms-1">${esc(b.type)}</span></div>
+          <div class="small text-muted">${esc(b.desc)} · Obtenu le ${esc(b.issued)}</div>
+        </div>
+      </div>`).join('');
+  const rec = data.academic_record || [];
+  document.getElementById('academic-record-body').innerHTML = rec.length === 0
+    ? '<tr><td colspan="7" class="text-center text-muted">Aucune note eNote enregistrée.</td></tr>'
+    : rec.map(r => `<tr><td><code>${esc(r.matricule)}</code></td><td>${esc(r.module)}</td><td>${esc(r.note_cc)}</td><td>${esc(r.note_efm)}</td><td><strong>${esc(r.note_finale)}/20</strong></td><td>${esc(r.session)}</td><td><span class="badge bg-info text-dark">${esc(r.mention)}</span></td></tr>`).join('');
+}
+
+async function loadSystemHealth() {
+  const r = await fetch('/api/system-health');
+  if (!r.ok) return;
+  const h = await r.json();
+  const cards = [
+    ['Latence SQL', h.db_latency_ms + ' ms', 'Temps de réponse DB'],
+    ['Sessions actives', h.active_sessions, 'Utilisateurs connectés'],
+    ['Comptes OLMS', h.total_users, 'Utilisateurs actifs'],
+    ['Notes eNote', h.enote_grades_synced, 'Enregistrements synchronisés'],
+    ['Échecs login (24h)', h.failed_logins_24h, 'Sécurité: ' + h.security_status],
+    ['Stack OLMS', '4.1.22 / PHP 8.1', 'Ubuntu 22.04.5 LTS · Nginx'],
+  ];
+  document.getElementById('sys-metrics').innerHTML = cards.map(c =>
+    `<div class="col-md-2 col-6"><div class="border rounded p-2 bg-light"><div class="small text-muted">${esc(c[0])}</div><div class="fw-bold text-primary">${esc(c[1])}</div><div style="font-size:11px" class="text-muted">${esc(c[2])}</div></div></div>`
+  ).join('');
+  document.getElementById('sys-logs-body').innerHTML = (h.logs || []).map(l =>
+    `<tr class="${l.is_alert ? 'table-danger' : ''}"><td>${esc(l.time)}</td><td>${esc(l.user)}</td><td><code>${esc(l.event)}</code></td><td>${esc(l.ip)}</td></tr>`
+  ).join('');
+}
+
+async function init() {
+  setDefaultDates();
+
+  // Populate quick-fill demo account pills organized by role tabs
+  const accRes = await fetch('/api/accounts');
+  const {accounts, demo_password_hint} = await accRes.json();
+  const renderDemoPills = (roleTab) => {
+    const filtered = accounts.filter(a => roleTab === 'mgmt' ? a.profile.startsWith('mgmt') : a.profile === roleTab);
+    document.getElementById('demo-pills').innerHTML = filtered.map(a =>
+      `<span class="badge bg-light text-dark border demo-pill px-2 py-1" data-user="${esc(a.username)}">${esc(a.label)}</span>`
+    ).join('');
+    document.querySelectorAll('.demo-pill').forEach(el => el.addEventListener('click', () => {
+      document.getElementById('login-username').value = el.dataset.user;
+      document.getElementById('login-password').value = demo_password_hint || 'Ofppt@2026';
+    }));
+  };
+  document.querySelectorAll('.demo-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.demo-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDemoPills(btn.dataset.role);
+  }));
+  renderDemoPills('mgmt');
+
+  // Toggle password visibility
+  document.getElementById('toggle-pw').addEventListener('click', () => {
+    const pw = document.getElementById('login-password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+
+  // Login form submit
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('login-error');
+    errBox.classList.add('d-none');
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        username: document.getElementById('login-username').value.trim(),
+        password: document.getElementById('login-password').value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errBox.textContent = data.error || 'Échec de connexion.';
+      errBox.classList.remove('d-none');
+      return;
+    }
+    showDashboard(data.user);
+  });
+
+  // Logout button
+  document.getElementById('btn-logout').addEventListener('click', async () => {
+    await fetch('/api/logout', {method: 'POST'});
+    document.getElementById('login-password').value = '';
+    showLogin();
+  });
+
+  // Profile switcher (Admin Central only)
+  document.getElementById('profile-select').addEventListener('change', (e) => {
+    state.profile = e.target.value;
+    state.page = 0; state.sortby = '';
+    ORDER.forEach(k => { document.getElementById('f-' + k).value = '0'; });
+    loadDashboard();
+  });
+
+  document.querySelectorAll('.cascade-select').forEach(s => s.addEventListener('change', () => {
+    const idx = ORDER.indexOf(s.dataset.filter);
+    for (let i = idx + 1; i < ORDER.length; i++) {
+      const child = document.getElementById('f-' + ORDER[i]);
+      if (!child.disabled) child.value = '0';
+    }
+    state.page = 0;
+    loadDashboard();
+  }));
+
+  // Inline Module & Group pickers inside Vue détaillée (synced with top filter bar)
+  document.getElementById('t-module-select').addEventListener('change', (e) => {
+    document.getElementById('f-courseid').value = e.target.value;
+    document.getElementById('f-groupid').value = '0';
+    state.page = 0;
+    loadDashboard();
+  });
+  document.getElementById('t-group-select').addEventListener('change', (e) => {
+    document.getElementById('f-groupid').value = e.target.value;
+    state.page = 0;
+    loadDashboard();
+  });
+
+  document.getElementById('btn-apply').addEventListener('click', () => { state.page = 0; loadDashboard(); });
+  document.getElementById('f-status').addEventListener('change', () => { state.page = 0; loadDashboard(); });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    ORDER.forEach(k => { const el = document.getElementById('f-' + k); if (!el.disabled) el.value = '0'; });
+    document.getElementById('f-status').value = '';
+    document.getElementById('table-search').value = '';
+    state.page = 0; state.sortby = '';
+    loadDashboard();
+  });
+
+  let timer = null;
+  document.getElementById('table-search').addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.page = 0; loadDashboard(); }, 300);
+  });
+  document.getElementById('page-prev').addEventListener('click', () => { if (state.page > 0) { state.page--; loadDashboard(); } });
+  document.getElementById('page-next').addEventListener('click', () => { if (state.page + 1 < state.totalpages) { state.page++; loadDashboard(); } });
+
+  document.getElementById('btn-db-info').addEventListener('click', async () => {
+    const box = document.getElementById('db-inspector');
+    box.classList.toggle('d-none');
+    if (!box.classList.contains('d-none')) {
+      const r = await fetch('/api/db-summary');
+      if (r.status === 401) { showLogin(); return; }
+      const d = await r.json();
+      document.getElementById('db-tables-grid').innerHTML = d.tables.map(t =>
+        `<div class="col-md-3 col-sm-6"><div class="border rounded px-2 py-1 bg-light d-flex justify-content-between"><code>${esc(t.table)}</code><strong>${t.count}</strong></div></div>`
+      ).join('');
+    }
+  });
+
+  document.getElementById('f-compareby').addEventListener('change', () => { state.page = 0; loadDashboard(); });
+
+  document.getElementById('btn-tickets').addEventListener('click', () => {
+    const p = document.getElementById('tickets-panel');
+    p.classList.toggle('d-none');
+    if (!p.classList.contains('d-none')) loadTickets();
+  });
+
+  document.getElementById('ticket-create-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/tickets', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        courseid: parseInt(document.getElementById('f-courseid').value || '0', 10),
+        category: document.getElementById('tk-cat').value,
+        severity: document.getElementById('tk-sev').value,
+        description: document.getElementById('tk-desc').value.trim(),
+      }),
+    });
+    if (res.ok) {
+      document.getElementById('tk-desc').value = '';
+      loadTickets();
+      loadDashboard();
+    }
+  });
+
+  document.getElementById('btn-sys-health').addEventListener('click', () => {
+    const p = document.getElementById('sys-panel');
+    p.classList.toggle('d-none');
+    if (!p.classList.contains('d-none')) loadSystemHealth();
+  });
+
+  document.getElementById('create-user-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('create-user-msg');
+    const res = await fetch('/api/admin/users', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        username: document.getElementById('nu-user').value.trim(),
+        password: document.getElementById('nu-pw').value,
+        firstname: document.getElementById('nu-fn').value.trim(),
+        lastname: document.getElementById('nu-ln').value.trim(),
+        role: document.getElementById('nu-role').value,
+      }),
+    });
+    const d = await res.json();
+    if (res.ok) {
+      msg.innerHTML = `<span class="text-success fw-bold">Compte <code>${esc(d.username)}</code> créé avec succès.</span>`;
+      e.target.reset();
+      loadSystemHealth();
+    } else {
+      msg.innerHTML = `<span class="text-danger">${esc(d.error || 'Erreur')}</span>`;
+    }
+  });
+
+  // Multilingual switcher (FR / EN / AR with RTL support)
+  const I18N = {
+    fr: {title: 'Tableau de bord de pilotage OFPPT', sub: 'Office de la Formation Professionnelle et de la Promotion du Travail — Suivi multi-niveaux (12 DR)', dir: 'ltr'},
+    en: {title: 'OFPPT Multi-Level Monitoring Dashboard', sub: 'Office de la Formation Professionnelle et de la Promotion du Travail — 12 Regional Directorates', dir: 'ltr'},
+    ar: {title: 'لوحة القيادة متعددة المستويات — OFPPT', sub: 'مكتب التكوين المهني وإنعاش الشغل — التتبع الجهوي والوطني (12 مديرية جهوية)', dir: 'rtl'},
+  };
+  document.getElementById('lang-select').addEventListener('change', (e) => {
+    const cfg = I18N[e.target.value] || I18N.fr;
+    document.documentElement.lang = e.target.value;
+    document.documentElement.dir = cfg.dir;
+    document.querySelector('.ofppt-header h2').textContent = cfg.title;
+    document.querySelector('.ofppt-header .opacity-75').textContent = cfg.sub;
+  });
+
+  // Check existing session on page load
+  const meRes = await fetch('/api/me');
+  if (meRes.ok) {
+    const me = await meRes.json();
+    showDashboard(me.user);
+  } else {
+    showLogin();
+  }
+}
+init();
+</script>
+</body>
+</html>
