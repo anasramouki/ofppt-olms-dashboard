@@ -33,6 +33,9 @@ require_once($CFG->dirroot . '/user/lib.php');
 use local_ofpptdashboard\system_monitor;
 
 require_login();
+if (isguestuser()) {
+    throw new require_login_exception('Guest access is not allowed.');
+}
 $sysctx = context_system::instance();
 require_capability('local/ofpptdashboard:manageadmin', $sysctx);
 
@@ -45,8 +48,9 @@ $PAGE->set_pagelayout('admin');
 $PAGE->set_title(get_string('admin_title', 'local_ofpptdashboard'));
 $PAGE->set_heading(get_string('admin_title', 'local_ofpptdashboard'));
 
-// Handle POST actions securely with sesskey validation.
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && confirm_sesskey()) {
+// Handle POST actions securely with strict sesskey validation.
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_sesskey();
     if ($action === 'createuser') {
         $username  = core_text::strtolower(trim(required_param('username', PARAM_USERNAME)));
         $firstname = trim(required_param('firstname', PARAM_TEXT));
@@ -69,7 +73,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && confirm_sesskey()) {
         $newuid = user_create_user($newuser, true, false);
         if ($roleid > 0) {
             $targetctx = ($catid > 0) ? context_coursecat::instance($catid) : $sysctx;
-            role_assign($roleid, $newuid, $targetctx->id);
+            $assignable = get_assignable_roles($targetctx);
+            if (is_siteadmin() || array_key_exists($roleid, $assignable)) {
+                role_assign($roleid, $newuid, $targetctx->id);
+            }
         }
         redirect(new moodle_url('/local/ofpptdashboard/admin.php', ['tab' => 'roles']),
             'Utilisateur créé et rôle affecté avec succès.', null, \core\output\notification::NOTIFY_SUCCESS);
@@ -80,6 +87,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && confirm_sesskey()) {
         $roleid = required_param('roleid', PARAM_INT);
         $catid  = required_param('categoryid', PARAM_INT);
         $targetctx = ($catid > 0) ? context_coursecat::instance($catid) : $sysctx;
+        $assignable = get_assignable_roles($targetctx);
+        if (!is_siteadmin() && !array_key_exists($roleid, $assignable)) {
+            throw new required_capability_exception($targetctx, 'moodle/role:assign', 'nopermissions', '');
+        }
         role_assign($roleid, $userid, $targetctx->id);
         redirect($PAGE->url, get_string('admin_role_assigned', 'local_ofpptdashboard'), null, \core\output\notification::NOTIFY_SUCCESS);
     }

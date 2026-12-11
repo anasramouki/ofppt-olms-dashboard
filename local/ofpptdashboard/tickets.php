@@ -31,6 +31,9 @@ require_once(__DIR__ . '/../../config.php');
 use local_ofpptdashboard\hierarchy_manager;
 
 require_login();
+if (isguestuser()) {
+    throw new require_login_exception('Guest access is not allowed.');
+}
 
 $sysctx  = context_system::instance();
 $profile = hierarchy_manager::require_valid_profile((int)$USER->id, optional_param('profile', '', PARAM_ALPHANUMEXT));
@@ -43,7 +46,8 @@ $PAGE->set_pagelayout('standard');
 $PAGE->set_title('Réclamations & Anomalies — OFPPT');
 $PAGE->set_heading('Gestion des Réclamations & Anomalies OFPPT');
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && confirm_sesskey()) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
 
     if ($action === 'create') {

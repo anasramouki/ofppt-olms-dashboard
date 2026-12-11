@@ -48,7 +48,10 @@ class export_manager {
      */
     public static function export_excel(array $scope): void {
         global $CFG;
-        require_once($CFG->libdir . '/phpspreadsheet/vendor/autoload.php');
+        // Moodle 4.1 natively autoloads PhpOffice\PhpSpreadsheet via core_component / excellib.
+        if (!class_exists(Spreadsheet::class)) {
+            require_once($CFG->libdir . '/excellib.class.php');
+        }
 
         $payload = kpi_calculator::get_dashboard_payload($scope, false);
         $filtersummary = hierarchy_manager::describe_active_filters($scope['filters']);

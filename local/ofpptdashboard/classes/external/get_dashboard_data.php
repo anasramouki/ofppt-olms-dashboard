@@ -138,6 +138,9 @@ class get_dashboard_data extends external_api {
 
         $sysctx = \context_system::instance();
         self::validate_context($sysctx);
+        if (isguestuser()) {
+            throw new \require_login_exception('Guest access is not allowed.');
+        }
 
         // Strict server-side profile validation & scope enforcement.
         $effectiveprofile = hierarchy_manager::require_valid_profile((int)$USER->id, $params['profile']);

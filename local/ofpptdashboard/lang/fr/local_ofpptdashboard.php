@@ -178,3 +178,23 @@ $string['doctype_programme_formation'] = 'Programme de formation';
 $string['doctype_guide_structurant'] = 'Guide structurant';
 $string['doctype_referentiel'] = 'Référentiel';
 $string['loading'] = 'Chargement des données...';
+
+// Privacy API (Loi 09-08 CNDP).
+$string['privacy:metadata:sessions'] = 'Sessions d\'activité calculées pour le suivi du temps passé sur la plateforme.';
+$string['privacy:metadata:sessions:userid'] = 'Identifiant de l\'utilisateur Moodle.';
+$string['privacy:metadata:sessions:courseid'] = 'Identifiant du module consulté.';
+$string['privacy:metadata:sessions:session_start'] = 'Horodatage de début de session.';
+$string['privacy:metadata:sessions:session_end'] = 'Horodatage de fin de session.';
+$string['privacy:metadata:sessions:duration_seconds'] = 'Durée de la session en secondes.';
+$string['privacy:metadata:tickets'] = 'Réclamations et anomalies signalées par les utilisateurs.';
+$string['privacy:metadata:tickets:userid'] = 'Auteur de la réclamation.';
+$string['privacy:metadata:tickets:role_type'] = 'Profil de l\'auteur (stagiaire ou formateur).';
+$string['privacy:metadata:tickets:category'] = 'Catégorie de la réclamation.';
+$string['privacy:metadata:tickets:description'] = 'Contenu descriptif de la réclamation.';
+$string['privacy:metadata:tickets:status'] = 'Statut de traitement du ticket.';
+$string['privacy:metadata:enote'] = 'Notes officielles synchronisées depuis la plateforme eNote OFPPT.';
+$string['privacy:metadata:enote:userid'] = 'Identifiant du stagiaire.';
+$string['privacy:metadata:enote:matricule'] = 'Matricule CEF eNote du stagiaire.';
+$string['privacy:metadata:enote:note_cc'] = 'Note de contrôle continu.';
+$string['privacy:metadata:enote:note_efm'] = 'Note d\'examen de fin de module.';
+$string['privacy:metadata:enote:note_finale'] = 'Note finale officielle.';

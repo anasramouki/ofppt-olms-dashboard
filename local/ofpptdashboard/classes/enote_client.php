@@ -46,11 +46,17 @@ class enote_client {
 
         $endpoint = trim((string)get_config('local_ofpptdashboard', 'enote_api_url'));
         $token    = trim((string)get_config('local_ofpptdashboard', 'enote_api_token'));
-        if ($endpoint === '') {
+        if ($endpoint === '' || !str_starts_with($endpoint, 'https://')) {
             return 0;
         }
 
         $curl = new \curl();
+        $curl->setopt([
+            'CURLOPT_CONNECTTIMEOUT' => 5,
+            'CURLOPT_TIMEOUT'        => 15,
+            'CURLOPT_SSL_VERIFYPEER' => true,
+            'CURLOPT_SSL_VERIFYHOST' => 2,
+        ]);
         $headers = ['Accept: application/json'];
         if ($token !== '') {
             $headers[] = 'Authorization: Bearer ' . $token;

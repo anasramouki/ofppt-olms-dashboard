@@ -30,6 +30,9 @@ use local_ofpptdashboard\export_manager;
 use local_ofpptdashboard\hierarchy_manager;
 
 require_login();
+if (isguestuser()) {
+    throw new require_login_exception('Guest access is not allowed.');
+}
 require_sesskey();
 
 $sysctx = context_system::instance();

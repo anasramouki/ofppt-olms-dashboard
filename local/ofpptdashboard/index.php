@@ -31,6 +31,9 @@ use local_ofpptdashboard\hierarchy_manager;
 use local_ofpptdashboard\output\dashboard_page;
 
 require_login();
+if (isguestuser()) {
+    throw new require_login_exception('Guest access is not allowed.');
+}
 
 $requestedprofile = optional_param('profile', '', PARAM_ALPHANUMEXT);
 $sysctx = context_system::instance();
